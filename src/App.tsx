@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 
-const URL_APP_WEB = 'https://viago-app.onrender.com'
+const URL_LEGAL_BASE = 'https://viago-app.onrender.com'
+const URL_QR_TIENDAS = 'https://viago-landing.onrender.com/ir-app'
 const URL_APP_STORE = 'https://apps.apple.com/app/id6850213251'
 const URL_PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.viagove.app'
 const URL_WHATSAPP =
@@ -157,7 +158,24 @@ export function App() {
   const [qrUrl, setQrUrl] = useState<string>('')
 
   useEffect(() => {
-    void QRCode.toDataURL(URL_APP_WEB, {
+    // Redirección inteligente del QR (/ir-app) directo a App Store en iOS o Google Play en Android
+    if (window.location.pathname === '/ir-app') {
+      const ua = navigator.userAgent || ''
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        window.location.replace(URL_APP_STORE)
+        return
+      }
+      if (/Android/i.test(ua)) {
+        window.location.replace(URL_PLAY_STORE)
+        return
+      }
+      window.history.replaceState(null, '', '/#descargar')
+      document.getElementById('descargar')?.scrollIntoView()
+    }
+  }, [])
+
+  useEffect(() => {
+    void QRCode.toDataURL(URL_QR_TIENDAS, {
       width: 240,
       margin: 1,
       color: { dark: '#081310', light: '#FFFFFF' },
@@ -271,11 +289,8 @@ export function App() {
           </nav>
 
           <div className="nav-right">
-            <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="link-quiet">
-              Versión web
-            </a>
             <a href="#descargar" className="btn btn-aqua btn-sm">
-              Descargar
+              Descargar app
             </a>
           </div>
         </div>
@@ -447,8 +462,8 @@ export function App() {
                       </div>
                       <div className="vehicle-price num">${totalEstimado},00</div>
                     </div>
-                    <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="btn btn-night btn-sm">
-                      Reservar ahora
+                    <a href="#descargar" className="btn btn-night btn-sm">
+                      Descargar para reservar
                     </a>
                   </div>
                 </div>
@@ -579,8 +594,8 @@ export function App() {
 
                 <div className="board-foot">
                   <span>¿Necesitas otra hora o ciudad?</span>
-                  <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="link-quiet">
-                    Pedir ofertas a choferes
+                  <a href="#descargar" className="link-quiet">
+                    Pídelo desde la app
                   </a>
                 </div>
               </div>
@@ -646,8 +661,8 @@ export function App() {
             </ul>
 
             <div>
-              <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="btn btn-aqua">
-                Crear mi cuenta gratis
+              <a href="#descargar" className="btn btn-aqua">
+                Descargar para empezar
               </a>
             </div>
           </div>
@@ -666,8 +681,8 @@ export function App() {
             </ul>
 
             <div>
-              <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="btn btn-night">
-                Registrarme como chofer
+              <a href="#descargar" className="btn btn-night">
+                Descargar y ser chofer
               </a>
             </div>
           </div>
@@ -751,11 +766,11 @@ export function App() {
                       <img src={qrUrl} alt="Código QR para abrir la app de ViaGO" />
                     </div>
                   )}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <StoreLinks compact />
-                    <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="link-quiet" style={{ width: 'fit-content' }}>
-                      Entrar directo desde el navegador
-                    </a>
+                    <span style={{ fontSize: 13, color: '#9AB5AD' }}>
+                      Escanea el QR con tu iPhone o Android para ir directo a tu tienda.
+                    </span>
                   </div>
                 </div>
               </div>
@@ -774,13 +789,13 @@ export function App() {
               </div>
 
               <div className="footer-links">
-                <a href={`${URL_APP_WEB}/terminos`} target="_blank" rel="noreferrer">
+                <a href={`${URL_LEGAL_BASE}/terminos`} target="_blank" rel="noreferrer">
                   Términos
                 </a>
-                <a href={`${URL_APP_WEB}/privacidad`} target="_blank" rel="noreferrer">
+                <a href={`${URL_LEGAL_BASE}/privacidad`} target="_blank" rel="noreferrer">
                   Privacidad
                 </a>
-                <a href={`${URL_APP_WEB}/ayuda`} target="_blank" rel="noreferrer">
+                <a href={`${URL_LEGAL_BASE}/ayuda`} target="_blank" rel="noreferrer">
                   Ayuda
                 </a>
                 <a href={URL_WHATSAPP} target="_blank" rel="noreferrer">
