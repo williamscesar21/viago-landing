@@ -7,778 +7,677 @@ const URL_PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.viagov
 const URL_WHATSAPP =
   'https://wa.me/584220579731?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20ViaGO'
 
-type CiudadNodo = {
+type Corredor = {
+  destino: string
+  detalle: string
+  duracion: string
+}
+
+type CiudadHub = {
   id: string
   nombre: string
   estado: string
-  x: number
-  y: number
-  corredor: string
-  tiempo: string
+  salidas: Corredor[]
 }
 
-const CIUDADES_VE: CiudadNodo[] = [
+const CIUDADES_HUB: CiudadHub[] = [
   {
     id: 'ciudad-bolivar',
     nombre: 'Ciudad Bolívar',
     estado: 'Bolívar',
-    x: 418,
-    y: 236,
-    corredor: 'Ciudad Bolívar ↔ Caracas / Puerto Ordaz / Anzoátegui',
-    tiempo: 'Salidas diarias con choferes verificados',
+    salidas: [
+      { destino: 'Caracas', detalle: 'Sedán 4p y camioneta 6p con aire y WiFi', duracion: '7 h 30' },
+      { destino: 'Puerto Ordaz', detalle: 'Salidas diarias y encomiendas el mismo día', duracion: '1 h 15' },
+      { destino: 'Barcelona / Lechería', detalle: 'Corredor oriental con entrega por PIN', duracion: '4 h 10' },
+    ],
   },
   {
     id: 'puerto-ordaz',
     nombre: 'Puerto Ordaz',
     estado: 'Bolívar',
-    x: 472,
-    y: 214,
-    corredor: 'Puerto Ordaz ↔ Ciudad Bolívar / Caracas / Lechería',
-    tiempo: 'Conexiones directas de pasajeros y encomiendas',
+    salidas: [
+      { destino: 'Ciudad Bolívar', detalle: 'Puestos individuales o carro completo', duracion: '1 h 15' },
+      { destino: 'Caracas', detalle: 'Choferes verificados con ruta GPS en vivo', duracion: '8 h 20' },
+      { destino: 'Anzoátegui', detalle: 'Pasajeros, mascotas por peso y paquetes', duracion: '4 h 45' },
+    ],
   },
   {
     id: 'anzoategui',
     nombre: 'Anzoátegui',
     estado: 'Oriente',
-    x: 382,
-    y: 158,
-    corredor: 'Barcelona · Puerto La Cruz ↔ Caracas / Bolívar',
-    tiempo: 'Corredor oriental activo todo el año',
+    salidas: [
+      { destino: 'Caracas', detalle: 'Barcelona y Puerto La Cruz directo a La Bandera', duracion: '4 h 20' },
+      { destino: 'Ciudad Bolívar', detalle: 'Viajes diarios y subasta de encomiendas', duracion: '4 h 10' },
+      { destino: 'Puerto Ordaz', detalle: 'Vehículos verificados y Pet Friendly', duracion: '4 h 45' },
+    ],
   },
   {
     id: 'caracas',
     nombre: 'Caracas',
     estado: 'Distrito Capital',
-    x: 292,
-    y: 112,
-    corredor: 'Caracas ↔ Oriente, Llanos y Centro-Occidente',
-    tiempo: 'Hub principal con mayor oferta de salidas',
+    salidas: [
+      { destino: 'Acarigua / Araure', detalle: 'Corredor llanero con múltiples horarios', duracion: '4 h 30' },
+      { destino: 'Barquisimeto', detalle: 'Puestos verificados y pagos a tasa BCV', duracion: '4 h 40' },
+      { destino: 'Ciudad Bolívar / Puerto Ordaz', detalle: 'Rutas directas hacia todo Oriente', duracion: '7 h 30' },
+    ],
   },
   {
     id: 'barquisimeto',
     nombre: 'Barquisimeto',
     estado: 'Lara',
-    x: 174,
-    y: 132,
-    corredor: 'Barquisimeto ↔ Acarigua / Valencia / Caracas',
-    tiempo: 'Viajes diarios y encomiendas el mismo día',
+    salidas: [
+      { destino: 'Caracas', detalle: 'Salidas en la mañana y tarde con boleto QR', duracion: '4 h 40' },
+      { destino: 'Acarigua', detalle: 'Conexión rápida con encomiendas puerta a puerta', duracion: '1 h 10' },
+      { destino: 'Valencia', detalle: 'Choferes verificados y viaje asistido', duracion: '2 h 45' },
+    ],
   },
   {
     id: 'acarigua',
     nombre: 'Acarigua',
     estado: 'Portuguesa',
-    x: 192,
-    y: 172,
-    corredor: 'Acarigua · Araure ↔ Caracas / Barquisimeto / Barinas',
-    tiempo: 'Corredor fundador de ViaGO en Venezuela',
+    salidas: [
+      { destino: 'Caracas', detalle: 'Salida habitual Plaza Bolívar a La Bandera', duracion: '4 h 30' },
+      { destino: 'Barquisimeto', detalle: 'Viajes diarios y entrega segura con PIN', duracion: '1 h 10' },
+      { destino: 'Barinas / Valencia', detalle: 'Puestos individuales o vehículo privado', duracion: '2 h 30' },
+    ],
   },
 ]
 
-const ARCOS_VE: [string, string][] = [
-  ['ciudad-bolivar', 'puerto-ordaz'],
-  ['ciudad-bolivar', 'anzoategui'],
-  ['puerto-ordaz', 'anzoategui'],
-  ['anzoategui', 'caracas'],
-  ['caracas', 'barquisimeto'],
-  ['caracas', 'acarigua'],
-  ['barquisimeto', 'acarigua'],
-]
-
-const CIUDADES_MARQUEE = [
-  'CIUDAD BOLÍVAR',
-  'PUERTO ORDAZ',
-  'ANZOÁTEGUI',
-  'CARACAS',
-  'BARQUISIMETO',
-  'ACARIGUA',
-  'VALENCIA',
-  'MARACAIBO',
-  'TODA VENEZUELA',
+const CIUDADES_TABLERO = [
+  'Ciudad Bolívar',
+  'Puerto Ordaz',
+  'Anzoátegui',
+  'Caracas',
+  'Barquisimeto',
+  'Acarigua',
+  'Valencia',
+  'Maracaibo',
+  'Los Pijiguaos',
+  '335 municipios de Venezuela',
 ]
 
 const FAQS = [
   {
-    q: '¿Cómo funciona el bono de $5 de Cashback para nuevos pasajeros?',
-    a: 'Al registrarte en ViaGO y completar y calificar tu primer viaje interurbano, acreditamos automáticamente $5 en tu Billetera ViaGO para usarlos en tus próximos viajes o encomiendas.',
+    q: '¿Cómo recibo el bono de $5 de Cashback?',
+    a: 'Te registras en ViaGO, completas tu primer viaje interurbano y calificas al chofer. Al terminar, los $5 se acreditan en tu billetera para usarlos en viajes o encomiendas.',
   },
   {
-    q: '¿Qué pasa si no hay un viaje publicado a la hora que necesito?',
-    a: 'Puedes publicar tu solicitud de ruta con fecha, horario, acompañantes y mascotas. ViaGO avisa automáticamente a los choferes verificados más cercanos para que te envíen sus ofertas.',
+    q: '¿Qué hago si no hay viaje publicado a la hora que quiero salir?',
+    a: 'Publicas tu solicitud con origen, destino, fecha, acompañantes y mascotas. ViaGO avisa a los choferes verificados más cercanos para que te envíen sus precios directo en la app.',
   },
   {
-    q: '¿Cómo se asegura un Viaje Asistido o una Encomienda?',
-    a: 'Cada Viaje Asistido y cada Encomienda genera un código PIN secreto de 4 dígitos. El chofer solo puede cerrar la entrega cuando la persona que recibe en destino entrega ese PIN, además del seguimiento GPS en vivo.',
+    q: '¿Cómo protegen un Viaje Asistido o una Encomienda?',
+    a: 'Se genera un PIN de 4 dígitos que solo conoce quien recibe en destino. Puedes seguir la ruta en el mapa GPS en vivo y el chofer solo cierra la entrega al validar ese código.',
   },
   {
-    q: '¿Puedo viajar con mi mascota o enviarla sola?',
-    a: 'Sí. Tu mascota también dice ¡GO! Puedes activar Pet Friendly al reservar y registrar su peso (Pequeña <8 kg, Mediana 8–18 kg o Grande >18 kg), o enviarla sola con choferes Pet Friendly verificados.',
+    q: '¿Cómo funciona viajar con mi mascota?',
+    a: 'Escoges su tamaño por peso (Pequeña menos de 8 kg, Mediana de 8 a 18 kg o Grande más de 18 kg). Puede viajar siempre contigo o en traslado asistido con choferes Pet Friendly.',
   },
   {
-    q: '¿Cómo funciona la política de cancelación y pagos a tasa BCV?',
-    a: 'Todos los montos en bolívares se calculan a tasa oficial BCV y puedes pagar con Pago Móvil o efectivo al chofer. Si cancelas con al menos 24 horas de anticipación recibes el 100 % de reembolso en tu billetera.',
+    q: '¿Qué pasa si cancelo mi reserva?',
+    a: 'Si cancelas con al menos 24 horas de anticipación recibes el 100 % de reembolso en tu billetera ViaGO. Todos los montos en bolívares se calculan a tasa oficial BCV.',
   },
   {
-    q: '¿Qué beneficios tienen los Choferes Fundadores?',
-    a: 'Tus primeros 3 viajes van con 0 % de comisión: te quedas con el 100 % de tus puestos y encomiendas. Además puedes activar «Acepta mascotas» y «Lleva WiFi» para destacar ante los pasajeros.',
+    q: '¿Cómo empiezo a conducir con 0 % de comisión?',
+    a: 'En la misma app cambias a Modo Chofer, verificas tu cédula y tu vehículo con licencia de 3ra, y tus primeros 3 viajes van completamente libres de comisión.',
   },
 ]
 
-function StoreBadges({ compact = false }: { compact?: boolean }) {
+function StoreLinks({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="vg-store-row" style={compact ? { marginTop: 0 } : undefined}>
-      <a href={URL_APP_STORE} target="_blank" rel="noreferrer" className="vg-store-btn">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <div className="stores" style={compact ? { marginTop: 0 } : undefined}>
+      <a href={URL_APP_STORE} target="_blank" rel="noreferrer" className="store-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z" />
         </svg>
         <span>
-          <span className="vg-store-sub">Descárgala en</span>
-          <span className="vg-store-name">App Store</span>
+          <span className="store-k">Descárgala en</span>
+          <span className="store-v">App Store</span>
         </span>
       </a>
-      <a href={URL_PLAY_STORE} target="_blank" rel="noreferrer" className="vg-store-btn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <a href={URL_PLAY_STORE} target="_blank" rel="noreferrer" className="store-link">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M3.609 1.814 13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634z" />
         </svg>
         <span>
-          <span className="vg-store-sub">Disponible en</span>
-          <span className="vg-store-name">Google Play</span>
+          <span className="store-k">Disponible en</span>
+          <span className="store-v">Google Play</span>
         </span>
       </a>
     </div>
   )
 }
 
-function CheckIcon({ dark = false }: { dark?: boolean }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={dark ? '#06211B' : '#4CE0B3'}
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ flexShrink: 0, marginTop: 2 }}
-      aria-hidden="true"
-    >
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  )
-}
-
 export function App() {
-  const [puestosElegidos, setPuestosElegidos] = useState<string[]>(['copiloto', 'tras-der'])
-  const [ciudadActiva, setCiudadActiva] = useState<string>('ciudad-bolivar')
+  const [tipoVehiculo, setTipoVehiculo] = useState<'sedan' | 'camioneta'>('sedan')
+  const [puestos, setPuestos] = useState<string[]>(['copiloto'])
+  const [hubId, setHubId] = useState<string>('ciudad-bolivar')
   const [modoPasos, setModoPasos] = useState<'pasajero' | 'chofer'>('pasajero')
-  const [faqAbierta, setFaqAbierta] = useState<number>(0)
-  const [qrDataUrl, setQrDataUrl] = useState<string>('')
+  const [faqIdx, setFaqIdx] = useState<number>(0)
+  const [qrUrl, setQrUrl] = useState<string>('')
 
   useEffect(() => {
     void QRCode.toDataURL(URL_APP_WEB, {
       width: 240,
       margin: 1,
-      color: { dark: '#071411', light: '#FFFFFF' },
-    }).then(setQrDataUrl)
+      color: { dark: '#081310', light: '#FFFFFF' },
+    }).then(setQrUrl)
   }, [])
 
-  function alternarPuesto(id: string) {
-    setPuestosElegidos((prev) =>
+  // Revelado limpio en un solo paso al hacer scroll
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal'))
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('is-in'))
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in')
+            io.unobserve(e.target)
+          }
+        }
+      },
+      { threshold: 0.12 },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  const listaPuestos =
+    tipoVehiculo === 'sedan'
+      ? [
+          { id: 'copiloto', label: 'Copiloto' },
+          { id: 'tras-izq', label: 'Atrás izq.' },
+          { id: 'tras-der', label: 'Atrás der.' },
+        ]
+      : [
+          { id: 'copiloto', label: 'Copiloto' },
+          { id: 'fila2-izq', label: 'Fila 2 izq.' },
+          { id: 'fila2-der', label: 'Fila 2 der.' },
+          { id: 'fila3-izq', label: 'Fila 3 izq.' },
+          { id: 'fila3-der', label: 'Fila 3 der.' },
+        ]
+
+  function togglePuesto(id: string) {
+    setPuestos((prev) =>
       prev.includes(id) ? (prev.length > 1 ? prev.filter((x) => x !== id) : prev) : [...prev, id],
     )
   }
 
-  const ciudadSeleccionada = CIUDADES_VE.find((c) => c.id === ciudadActiva) ?? CIUDADES_VE[0]
+  function cambiarVehiculo(v: 'sedan' | 'camioneta') {
+    setTipoVehiculo(v)
+    setPuestos(['copiloto'])
+  }
+
+  const precioPuesto = tipoVehiculo === 'sedan' ? 25 : 28
+  const totalEstimado = puestos.length * precioPuesto
+  const hubActivo = CIUDADES_HUB.find((h) => h.id === hubId) ?? CIUDADES_HUB[0]
 
   const pasos =
     modoPasos === 'pasajero'
       ? [
           {
-            num: '01',
-            titulo: 'Elige tu ruta y acompañantes',
-            desc: 'Selecciona ciudad de origen, destino, fecha y si viajas con adultos, niños o tu mascota.',
+            n: '1',
+            t: 'Indica quién viaja y a dónde vas',
+            d: 'Agrega acompañantes adultos o niños, activa si llevas mascota por peso y selecciona origen, destino y fecha.',
           },
           {
-            num: '02',
-            titulo: 'Escoge chofer y puesto',
-            desc: 'Compara choferes verificados con foto real de su vehículo, aire, WiFi y opción Pet Friendly.',
+            n: '2',
+            t: 'Elige tu chofer y tu puesto',
+            d: 'Ves la foto real del carro, sus calificaciones, si lleva WiFi o acepta mascotas, y escoges el asiento exacto.',
           },
           {
-            num: '03',
-            titulo: 'Paga a tasa BCV y viaja con QR',
-            desc: 'Pago Móvil instantáneo o efectivo al chofer, boleto QR, mapa GPS en vivo y entrega con PIN.',
+            n: '3',
+            t: 'Paga a tasa BCV y sigue el viaje',
+            d: 'Pago Móvil o efectivo al chofer, boleto QR guardado en tu teléfono, mapa GPS en vivo y entrega con PIN.',
           },
         ]
       : [
           {
-            num: '01',
-            titulo: 'Regístrate y valida tu vehículo',
-            desc: 'Activa tu cuenta unificada con cédula, licencia de 3ra, foto real del carro y preferencias de WiFi o mascotas.',
+            n: '1',
+            t: 'Valida tu cuenta y tu vehículo',
+            d: 'Subes tu cédula, licencia de 3ra y la foto de tu carro una sola vez. Pasajero y chofer conviven en la misma app.',
           },
           {
-            num: '02',
-            titulo: 'Publica salidas o responde ofertas',
-            desc: 'Marca en el mapa del carro tus puestos disponibles y recibe alertas de pasajeros y encomiendas en tu ruta.',
+            n: '2',
+            t: 'Publica salidas o responde avisos',
+            d: 'Marcas los puestos que ya llevas ocupados en el mapa del vehículo y recibes solicitudes de pasajeros y encomiendas.',
           },
           {
-            num: '03',
-            titulo: 'Cobra directo con 0 % al arrancar',
-            desc: 'Tus primeros 3 viajes van 100 % libres de comisión. Cierra entregas con PIN y controla tu Wallet.',
+            n: '3',
+            t: 'Quédate con el 100 % al empezar',
+            d: 'Tus primeros 3 viajes tienen 0 % de comisión. Cierras las entregas con PIN y ves tu saldo directo en tu Wallet.',
           },
         ]
 
   return (
-    <div className="vg-shell">
-      <div className="vg-grid-bg" aria-hidden="true" />
-
-      {/* 1. NAVBAR FLOTANTE */}
-      <header className="vg-nav-wrap">
-        <div className="vg-container vg-nav">
-          <a href="#inicio" className="vg-brand" aria-label="ViaGO Inicio">
+    <>
+      {/* NAVEGACIÓN SUPERIOR LIMPIA */}
+      <header className="topbar">
+        <div className="wrap topbar-inner">
+          <a href="#inicio" className="brand-mark" aria-label="ViaGO Inicio">
             <img src="/img/logo-w.png" alt="ViaGO" />
           </a>
 
-          <nav className="vg-nav-links" aria-label="Navegación principal">
+          <nav className="nav-links" aria-label="Secciones principales">
             <a href="#servicios">Servicios</a>
-            <a href="#cobertura">Cobertura</a>
+            <a href="#cobertura">Rutas</a>
             <a href="#como-funciona">Cómo funciona</a>
             <a href="#choferes">Choferes</a>
-            <a href="#vigo">Conoce a Vigo</a>
-            <a href="#preguntas">Preguntas</a>
+            <a href="#vigo">Vigo</a>
           </nav>
 
-          <div className="vg-nav-actions">
-            <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="vg-btn vg-btn-outline vg-btn-sm">
-              Abrir Web App
+          <div className="nav-right">
+            <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="link-quiet">
+              Versión web
             </a>
-            <a href="#descargar" className="vg-btn vg-btn-primary vg-btn-sm">
-              Descargar App
+            <a href="#descargar" className="btn btn-aqua btn-sm">
+              Descargar
             </a>
           </div>
         </div>
       </header>
 
       <main id="inicio">
-        {/* 2. HERO DISRUPTIVO */}
-        <section className="vg-hero">
-          <div className="vg-container vg-hero-grid">
+        {/* 1. HERO OSCURO DE ALTO CONTRASTE */}
+        <section className="hero">
+          <div className="wrap hero-grid">
             <div>
-              <div className="vg-eyebrow">
-                <span className="vg-dot-live" />
-                <span>Movilidad interurbana · Venezuela</span>
-              </div>
-
-              <h1 className="vg-hero-title">
-                VIAJA.
+              <p className="hero-kicker">Venezuela, de ciudad a ciudad</p>
+              <h1 className="hero-h1">
+                Viaja entre ciudades.
                 <br />
-                ENVÍA.
-                <br />
-                <span className="is-accent">¡GO!</span>
+                Envía <em>sin miedo.</em>
               </h1>
 
-              <p className="vg-hero-slogan">Rapidez y confianza para ti y tus envíos</p>
+              <p className="hero-slogan">Rapidez y confianza para ti y tus envíos</p>
 
-              <p className="vg-hero-copy">
-                Viajes interurbanos, carro completo, viaje asistido con PIN, encomiendas por subasta y traslado Pet
-                Friendly en los 335 municipios de Venezuela. Pasajero y chofer en una sola app.
+              <p className="hero-desc">
+                Escoge tu puesto con choferes verificados, manda a tu familia con seguimiento GPS y PIN de entrega,
+                subasta encomiendas puerta a puerta y viaja con tu mascota en una sola app.
               </p>
 
-              <div className="vg-hero-ctas">
-                <a href="#descargar" className="vg-btn vg-btn-primary">
-                  Descargar la App →
+              <div className="hero-actions">
+                <a href="#descargar" className="btn btn-aqua">
+                  Descargar la app
                 </a>
-                <a href="#choferes" className="vg-btn vg-btn-outline">
-                  Soy Chofer · 0 % comisión
+                <a href="#choferes" className="btn btn-line-light">
+                  Conducir con 0 % comisión
                 </a>
               </div>
 
-              <StoreBadges />
+              <StoreLinks />
 
-              <div className="vg-trust-strip">
-                <span className="vg-trust-pill">
-                  <CheckIcon />
-                  100 % Verificados
-                </span>
-                <span className="vg-trust-pill">
-                  <CheckIcon />
-                  $5 Cashback 1er viaje
-                </span>
-                <span className="vg-trust-pill">
-                  <CheckIcon />
-                  Tasa oficial BCV
-                </span>
+              <div className="hero-facts">
+                <div>
+                  <div className="fact-v num">335</div>
+                  <div className="fact-l">Municipios de Venezuela cubiertos</div>
+                </div>
+                <div>
+                  <div className="fact-v num">$5</div>
+                  <div className="fact-l">Cashback al completar tu primer viaje</div>
+                </div>
+                <div>
+                  <div className="fact-v num">0 %</div>
+                  <div className="fact-l">Comisión en tus primeros 3 viajes de chofer</div>
+                </div>
               </div>
             </div>
 
-            {/* Escenario derecho con portal luminoso + Vigo oficial del Brochure + captura real de la app */}
-            <div className="vg-hero-stage">
-              <div className="vg-portal" aria-hidden="true" />
-
-              <div className="vg-tel-pill vg-tel-1">
-                <span className="vg-tel-ico">$</span>
-                <span>$5 Cashback</span>
+            <div className="hero-visual">
+              <div className="hero-stage-floor" aria-hidden="true" />
+              <div className="hero-device">
+                <img src="/img/app-inicio.png" alt="Interfaz real de ViaGO mostrando rutas y servicios" />
               </div>
-
-              <div className="vg-tel-pill vg-tel-2">
-                <span className="vg-tel-ico">✓</span>
-                <span>100 % Verificados</span>
-              </div>
-
-              <div className="vg-tel-pill vg-tel-3">
-                <span className="vg-tel-ico">PIN</span>
-                <span>Entrega segura con PIN</span>
-              </div>
-
-              <div className="vg-hero-phone">
-                <img src="/img/app-inicio.png" alt="Pantalla principal de la app ViaGO" />
-              </div>
-
               <img
                 src="/img/vigo-viaje.png"
                 alt="Vigo, mascota oficial de ViaGO en pose de viaje con su maleta"
-                className="vg-hero-vigo"
+                className="hero-vigo"
               />
             </div>
           </div>
         </section>
 
-        {/* 3. CINTA CINÉTICA DIAGONAL */}
-        <div className="vg-marquee-band" aria-hidden="true">
-          <div className="vg-marquee-track">
-            {[...CIUDADES_MARQUEE, ...CIUDADES_MARQUEE].map((ciudad, i) => (
-              <span key={`${ciudad}-${i}`} className="vg-marquee-item">
-                {ciudad}
-                <span className="vg-marquee-dot" />
+        {/* 2. TABLERO DE CIUDADES HORIZONTAL */}
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {[...CIUDADES_TABLERO, ...CIUDADES_TABLERO].map((c, idx) => (
+              <span key={`${c}-${idx}`} className="ticker-city">
+                {c}
+                <b>/</b>
               </span>
             ))}
           </div>
         </div>
 
-        {/* 4. BENTO DISRUPTIVO DE SERVICIOS */}
-        <section id="servicios" className="vg-section">
-          <div className="vg-container">
-            <div className="vg-sec-head">
-              <h2 className="vg-sec-title">
-                Todo lo que mueves, <span>en una sola app</span>
+        {/* 3. BLOQUE DIURNO EDITORIAL (#F6FAF8) — SERVICIOS REALES SIN CAJAS GENÉRICAS */}
+        <section id="servicios" className="band-day">
+          <div className="wrap">
+            <div className="section-intro reveal">
+              <h2 className="h2-editorial">
+                Todo lo que mueves por carretera, resuelto en un mismo lugar.
               </h2>
-              <p className="vg-sec-sub">
-                Diseñada para la realidad de viajar y enviar en Venezuela: transparencia total, pagos en bolívares a
-                tasa BCV y respaldo en cada kilómetro.
+              <p className="lead-day">
+                Sin adivinar con quién te montas ni regatear a ciegas por WhatsApp. Ves el vehículo real, confirmas el
+                monto en bolívares a tasa BCV y guardas tu boleto QR.
               </p>
             </div>
 
-            <div className="vg-bento-4">
-              {/* Card 1: Viajes y Carro Completo con selector interactivo */}
-              <article className="vg-bcard">
-                <div>
-                  <div className="vg-bcard-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M5 17h14M6 12l2-5h8l2 5M5 12h14v5H5z" />
-                      <circle cx="7.5" cy="17" r="1.5" />
-                      <circle cx="16.5" cy="17" r="1.5" />
-                    </svg>
-                  </div>
-                  <h3>Viajes y Carro Completo</h3>
-                  <p>
-                    Escoge tu puesto exacto en el mapa del vehículo, agrega acompañantes (adultos o niños) o alquila el
-                    carro completo para viajar en privado.
-                  </p>
-                </div>
+            {/* Sub-bloque interactivo: Mapa de puestos del vehículo */}
+            <div className="seat-showcase reveal">
+              <div className="seat-copy">
+                <h3>Escoge tu puesto antes de salir</h3>
+                <p>
+                  Reserva un puesto individual, suma acompañantes adultos o niños con sus datos o alquila el carro
+                  completo para tu familia. Cada boleto incluye bolso de mano hasta 10 kg y maleta hasta 23 kg.
+                </p>
 
-                <div className="vg-bcard-visual">
-                  <div className="vg-car-mini">
-                    <div className="vg-car-windshield" />
-                    <div className="vg-seat-grid">
-                      <button type="button" className="vg-seat-btn is-driver" disabled>
-                        Chofer
+                <dl className="seat-specs">
+                  <div>
+                    <dt>Vehículos verificados</dt>
+                    <dd>Sedán 4p y SUV 6p</dd>
+                  </div>
+                  <div>
+                    <dt>Cancelación flexible</dt>
+                    <dd>100 % con 24 h</dd>
+                  </div>
+                  <div>
+                    <dt>Pago transparente</dt>
+                    <dd>Tasa oficial BCV</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="vehicle-stage">
+                <div className="car-blueprint">
+                  <div className="car-glass" />
+                  <div className="car-seats">
+                    <button type="button" className="seat-btn is-driver" disabled>
+                      Chofer
+                    </button>
+                    {listaPuestos.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        className={`seat-btn ${puestos.includes(s.id) ? 'is-selected' : ''}`}
+                        onClick={() => togglePuesto(s.id)}
+                      >
+                        {s.label}
                       </button>
-                      {(
-                        [
-                          ['copiloto', 'Copiloto'],
-                          ['tras-izq', 'Atrás Izq'],
-                          ['tras-der', 'Atrás Der'],
-                        ] as const
-                      ).map(([id, lbl]) => (
-                        <button
-                          key={id}
-                          type="button"
-                          className={`vg-seat-btn ${puestosElegidos.includes(id) ? 'is-picked' : ''}`}
-                          onClick={() => alternarPuesto(id)}
-                        >
-                          {lbl}
-                        </button>
-                      ))}
+                    ))}
+                  </div>
+                </div>
+
+                <div className="vehicle-summary">
+                  <div className="vehicle-mode-row" role="tablist" aria-label="Tipo de vehículo">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={tipoVehiculo === 'sedan'}
+                      className={`vehicle-mode-btn ${tipoVehiculo === 'sedan' ? 'is-active' : ''}`}
+                      onClick={() => cambiarVehiculo('sedan')}
+                    >
+                      Sedán 4p
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={tipoVehiculo === 'camioneta'}
+                      className={`vehicle-mode-btn ${tipoVehiculo === 'camioneta' ? 'is-active' : ''}`}
+                      onClick={() => cambiarVehiculo('camioneta')}
+                    >
+                      Camioneta 6p
+                    </button>
+                  </div>
+
+                  <div>
+                    <div className="vehicle-route">Ciudad Bolívar a Caracas</div>
+                    <p className="vehicle-note" style={{ marginTop: 4 }}>
+                      Toca los asientos del carro para probar la reserva múltiple.
+                    </p>
+                  </div>
+
+                  <div className="vehicle-price-box">
+                    <div>
+                      <div className="vehicle-note">
+                        {puestos.length} {puestos.length === 1 ? 'puesto elegido' : 'puestos elegidos'}
+                      </div>
+                      <div className="vehicle-price num">${totalEstimado},00</div>
                     </div>
+                    <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="btn btn-night btn-sm">
+                      Reservar ahora
+                    </a>
                   </div>
-                  <div className="vg-seat-hint">
-                    {puestosElegidos.length} {puestosElegidos.length === 1 ? 'puesto elegido' : 'puestos elegidos'} · Toca para probar
+                </div>
+              </div>
+            </div>
+
+            {/* 3 columnas editoriales separadas por filetes */}
+            <div className="editorial-trio reveal">
+              <article className="trio-col">
+                <div>
+                  <div className="trio-idx num">01</div>
+                  <h3>Viaje asistido con entrega por PIN</h3>
+                  <p>
+                    Cuando viaja tu mamá, tus abuelos o un menor, sigues la ubicación en tiempo real desde tu teléfono.
+                    El recorrido solo se marca entregado cuando el familiar en destino da el PIN de 4 dígitos.
+                  </p>
+                </div>
+                <div className="trio-artifact">
+                  <div className="pin-strip num" aria-label="Ejemplo de código PIN de entrega">
+                    <span>4</span>
+                    <span>8</span>
+                    <span>2</span>
+                    <span>9</span>
                   </div>
+                  <div className="pin-caption">PIN secreto de entrega familiar</div>
                 </div>
               </article>
 
-              {/* Card 2: Viaje Asistido con PIN */}
-              <article className="vg-bcard">
+              <article className="trio-col">
                 <div>
-                  <div className="vg-bcard-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <path d="m9 12 2 2 4-4" />
-                    </svg>
-                  </div>
-                  <h3>Viaje Asistido con PIN</h3>
+                  <div className="trio-idx num">02</div>
+                  <h3>Encomiendas por subasta directa</h3>
                   <p>
-                    Envía a familiares mayores o menores con seguimiento GPS en tiempo real. El recorrido solo se cierra
-                    con el PIN secreto de 4 dígitos de quien recibe en destino.
+                    Subes la foto del paquete cerrado, indicas su valor declarado y recibes ofertas de choferes que ya
+                    cubren esa carretera. Negocias dentro del chat protegido y cierras con PIN.
                   </p>
                 </div>
-
-                <div className="vg-bcard-visual">
-                  <div className="vg-pin-box">
-                    <div style={{ fontSize: 11, fontWeight: 700, color: '#4CE0B3', letterSpacing: '0.08em' }}>
-                      ENTREGA VERIFICADA
-                    </div>
-                    <div className="vg-pin-digits" aria-label="PIN de 4 dígitos">
-                      <span>4</span>
-                      <span>8</span>
-                      <span>2</span>
-                      <span>9</span>
-                    </div>
-                    <div className="vg-pin-sub">GPS en vivo + contacto SOS</div>
-                  </div>
+                <div className="trio-artifact">
+                  <img src="/img/caja-3d.png" alt="Paquete sellado con cinta aguamarina de ViaGO" className="parcel-img" />
                 </div>
               </article>
 
-              {/* Card 3: Encomiendas por Subasta */}
-              <article className="vg-bcard">
+              <article className="trio-col">
                 <div>
-                  <div className="vg-bcard-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-                      <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
-                    </svg>
-                  </div>
-                  <h3>Encomiendas por Subasta</h3>
+                  <div className="trio-idx num">03</div>
+                  <h3>Pet Friendly por peso real</h3>
                   <p>
-                    Sube la foto de tu paquete cerrado, declara su valor y recibe cotizaciones directas de choferes
-                    verificados en chat protegido. Entrega el mismo día con PIN.
+                    Aquí tu mascota no se queda en casa: también dice ¡GO! Viaja contigo o en traslado asistido con
+                    choferes Pet Friendly y categorías claras por peso.
                   </p>
                 </div>
-
-                <div className="vg-bcard-visual">
-                  <img src="/img/caja-3d.png" alt="Paquete de encomienda ViaGO" className="vg-caja-img" />
-                  <span className="vg-mini-tag">Ofertas en tiempo real</span>
-                </div>
-              </article>
-
-              {/* Card 4: Pet Friendly con Vigo Oficial */}
-              <article className="vg-bcard">
-                <div>
-                  <div className="vg-bcard-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="11" cy="4" r="2" />
-                      <circle cx="18" cy="8" r="2" />
-                      <circle cx="20" cy="16" r="2" />
-                      <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
-                    </svg>
+                <div className="trio-artifact">
+                  <div className="pet-artifact">
+                    <div className="pet-weights">
+                      <span>Pequeña &lt;8 kg</span>
+                      <span>Mediana 8–18 kg</span>
+                      <span>Grande &gt;18 kg</span>
+                    </div>
+                    <img
+                      src="/img/vigo-frontal.png"
+                      alt="Vigo oficial en vista frontal con chaqueta aguamarina ViaGO"
+                      className="pet-vigo"
+                    />
                   </div>
-                  <h3>Pet Friendly · Tu mascota también dice ¡GO!</h3>
-                  <p>
-                    Aquí tu mascota no se queda en casa. Viaja siempre contigo o en traslado asistido con choferes Pet
-                    Friendly y categorías claras por peso.
-                  </p>
-                  <div className="vg-weight-pills">
-                    <span className="vg-weight-pill">Pequeña · &lt;8 kg</span>
-                    <span className="vg-weight-pill">Mediana · 8–18 kg</span>
-                    <span className="vg-weight-pill">Grande · &gt;18 kg</span>
-                  </div>
-                </div>
-
-                <div className="vg-bcard-visual">
-                  <img
-                    src="/img/vigo-frontal.png"
-                    alt="Vigo oficial de ViaGO en vista frontal con su chaqueta bomber aguamarina"
-                    className="vg-vigo-bento"
-                  />
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* 5. COBERTURA NACIONAL · MAPA DE VENEZUELA */}
-        <section id="cobertura" className="vg-section">
-          <div className="vg-container">
-            <div className="vg-map-card">
+        {/* 4. TABLERO DE CORREDORES + 5. CÓMO FUNCIONA */}
+        <section id="cobertura" className="band-night">
+          <div className="wrap">
+            <div className="corridor-grid reveal">
               <div>
-                <div className="vg-eyebrow" style={{ marginBottom: 14 }}>
-                  <span>Cobertura total · 335 municipios</span>
-                </div>
-                <h2 className="vg-sec-title" style={{ textAlign: 'left', fontSize: 'clamp(26px, 3.2vw, 38px)' }}>
-                  Todas las ciudades y municipios de <span>Venezuela</span>
+                <h2 className="h2-editorial">
+                  Todas las ciudades y municipios de Venezuela, sin restricciones.
                 </h2>
-                <p className="vg-sec-sub" style={{ textAlign: 'left', marginTop: 12 }}>
-                  ¿No encuentras salida a tu hora? Publica tu solicitud de viaje en segundos y los choferes verificados
-                  más cercanos a tu ciudad reciben el aviso para ofertarte al instante.
+                <p style={{ marginTop: 16, fontSize: 16, color: '#9AB5AD', lineHeight: 1.65, maxWidth: 490 }}>
+                  Desde Ciudad Bolívar y Puerto Ordaz hasta Caracas, Barquisimeto, Acarigua o Los Pijiguaos. Si no hay
+                  salida publicada en tu horario, subes tu solicitud y los choferes de tu zona te escriben.
                 </p>
 
-                <div className="vg-city-chips" role="tablist" aria-label="Ciudades principales">
-                  {CIUDADES_VE.map((c) => (
+                <div className="city-tabs" role="tablist" aria-label="Seleccionar ciudad de salida">
+                  {CIUDADES_HUB.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       role="tab"
-                      aria-selected={ciudadActiva === c.id}
-                      className={`vg-city-chip ${ciudadActiva === c.id ? 'is-active' : ''}`}
-                      onClick={() => setCiudadActiva(c.id)}
+                      aria-selected={hubId === c.id}
+                      className={`city-tab ${hubId === c.id ? 'is-active' : ''}`}
+                      onClick={() => setHubId(c.id)}
                     >
                       {c.nombre}
                     </button>
                   ))}
                 </div>
-
-                <div className="vg-route-info">
-                  <strong>{ciudadSeleccionada.nombre}</strong> ({ciudadSeleccionada.estado}) ·{' '}
-                  {ciudadSeleccionada.corredor}
-                  <div style={{ marginTop: 4, fontSize: 12.5, color: '#9EBCB4' }}>{ciudadSeleccionada.tiempo}</div>
-                </div>
               </div>
 
-              {/* Mapa estilizado de Venezuela con arcos aguamarina interactivos */}
-              <div className="vg-ve-svg-wrap">
-                <svg viewBox="0 0 600 410" className="vg-ve-svg" role="img" aria-label="Mapa de cobertura nacional de ViaGO en Venezuela">
-                  <defs>
-                    <linearGradient id="veFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#164A3D" stopOpacity="0.68" />
-                      <stop offset="100%" stopColor="#0C2620" stopOpacity="0.88" />
-                    </linearGradient>
-                    <filter id="veGlow" x="-25%" y="-25%" width="150%" height="150%">
-                      <feGaussianBlur stdDeviation="4" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-
-                  {/* Silueta limpia de Venezuela */}
-                  <path
-                    d="M95,126 L128,84 L168,78 L194,95 L224,96 L278,100 L338,118 L398,114 L468,124 L518,162 L538,208 L512,244 L486,286 L464,342 L416,372 L364,358 L334,320 L306,298 L272,262 L222,246 L168,236 L118,224 L82,196 L72,158 Z"
-                    fill="url(#veFill)"
-                    stroke="#4CE0B3"
-                    strokeOpacity="0.48"
-                    strokeWidth="2"
-                  />
-
-                  {/* Arcos de conexión */}
-                  {ARCOS_VE.map(([aId, bId]) => {
-                    const a = CIUDADES_VE.find((c) => c.id === aId)!
-                    const b = CIUDADES_VE.find((c) => c.id === bId)!
-                    const activo = aId === ciudadActiva || bId === ciudadActiva
-                    const mx = (a.x + b.x) / 2
-                    const my = Math.min(a.y, b.y) - 34
-                    return (
-                      <path
-                        key={`${aId}-${bId}`}
-                        d={`M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`}
-                        fill="none"
-                        stroke={activo ? '#4CE0B3' : '#2BA887'}
-                        strokeWidth={activo ? 3.2 : 1.6}
-                        strokeOpacity={activo ? 0.96 : 0.42}
-                        strokeDasharray={activo ? 'none' : '5 5'}
-                        filter={activo ? 'url(#veGlow)' : undefined}
-                      />
-                    )
-                  })}
-
-                  {/* Nodos de ciudades */}
-                  {CIUDADES_VE.map((c) => {
-                    const activo = c.id === ciudadActiva
-                    const labelY = c.id === 'caracas' || c.id === 'anzoategui' ? c.y - 16 : c.y + 24
-                    return (
-                      <g
-                        key={c.id}
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => setCiudadActiva(c.id)}
-                      >
-                        {activo && (
-                          <circle cx={c.x} cy={c.y} r="16" fill="#4CE0B3" fillOpacity="0.24" />
-                        )}
-                        <circle
-                          cx={c.x}
-                          cy={c.y}
-                          r={activo ? 7.5 : 5.5}
-                          fill={activo ? '#4CE0B3' : '#DFFAF2'}
-                          stroke="#071411"
-                          strokeWidth="2"
-                        />
-                        <text
-                          x={c.x}
-                          y={labelY}
-                          textAnchor="middle"
-                          fill={activo ? '#FFFFFF' : '#BCE5DA'}
-                          fontSize={activo ? '14' : '12'}
-                          fontWeight={activo ? '800' : '600'}
-                          fontFamily="Poppins, sans-serif"
-                        >
-                          {c.nombre}
-                        </text>
-                      </g>
-                    )
-                  })}
-                </svg>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 6. CÓMO FUNCIONA EN 3 PASOS CINÉTICOS */}
-        <section id="como-funciona" className="vg-section">
-          <div className="vg-container">
-            <div className="vg-sec-head">
-              <h2 className="vg-sec-title">
-                {modoPasos === 'pasajero' ? (
-                  <>
-                    Reserva o envía en <span>menos de 1 minuto</span>
-                  </>
-                ) : (
-                  <>
-                    Empieza a ganar <span>en 3 pasos simples</span>
-                  </>
-                )}
-              </h2>
-              <div className="vg-mode-switch" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={modoPasos === 'pasajero'}
-                  className={`vg-mode-btn ${modoPasos === 'pasajero' ? 'is-active' : ''}`}
-                  onClick={() => setModoPasos('pasajero')}
-                >
-                  Soy Pasajero
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={modoPasos === 'chofer'}
-                  className={`vg-mode-btn ${modoPasos === 'chofer' ? 'is-active' : ''}`}
-                  onClick={() => setModoPasos('chofer')}
-                >
-                  Soy Chofer
-                </button>
-              </div>
-            </div>
-
-            <div className="vg-steps-3">
-              {pasos.map((p) => (
-                <article key={p.num} className="vg-step-card">
-                  <div className="vg-step-top">
-                    <span className="vg-step-num">{p.num}</span>
+              <div className="board-panel">
+                <div className="board-head">
+                  <div>
+                    <div style={{ fontSize: 12, color: '#9AB5AD' }}>Salidas frecuentes desde</div>
+                    <div className="board-origin">
+                      {hubActivo.nombre}, {hubActivo.estado}
+                    </div>
                   </div>
-                  <h3>{p.titulo}</h3>
-                  <p>{p.desc}</p>
-                </article>
-              ))}
+                  <img
+                    src="/img/venezuela-silueta.png"
+                    alt="Silueta oficial de Venezuela"
+                    className="board-sil"
+                  />
+                </div>
+
+                <ul className="board-rows">
+                  {hubActivo.salidas.map((s) => (
+                    <li key={s.destino} className="board-row">
+                      <div>
+                        <div className="board-dest">
+                          {hubActivo.nombre} a {s.destino}
+                        </div>
+                        <div className="board-meta">{s.detalle}</div>
+                      </div>
+                      <span className="board-time num">{s.duracion}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="board-foot">
+                  <span>¿Necesitas otra hora o ciudad?</span>
+                  <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="link-quiet">
+                    Pedir ofertas a choferes
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* 5. CÓMO FUNCIONA (LÍNEA EDITORIAL) */}
+            <div id="como-funciona" className="steps-band reveal">
+              <div className="steps-top">
+                <h2 className="h2-editorial">
+                  {modoPasos === 'pasajero'
+                    ? 'Tres pasos para salir en ruta.'
+                    : 'Tres pasos para llenar tu vehículo.'}
+                </h2>
+
+                <div className="seg-switch" role="tablist" aria-label="Elegir perfil">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={modoPasos === 'pasajero'}
+                    className={`seg-btn ${modoPasos === 'pasajero' ? 'is-active' : ''}`}
+                    onClick={() => setModoPasos('pasajero')}
+                  >
+                    Pasajeros
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={modoPasos === 'chofer'}
+                    className={`seg-btn ${modoPasos === 'chofer' ? 'is-active' : ''}`}
+                    onClick={() => setModoPasos('chofer')}
+                  >
+                    Choferes
+                  </button>
+                </div>
+              </div>
+
+              <div className="steps-rail">
+                {pasos.map((p) => (
+                  <article key={p.n} className="step-col">
+                    <div className="step-n num">{p.n}</div>
+                    <h3>{p.t}</h3>
+                    <p>{p.d}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 7. BLOQUE DUAL: SEGURIDAD/CASHBACK + CHOFERES FUNDADORES */}
-        <section id="choferes" className="vg-section">
-          <div className="vg-container vg-split-2">
-            <article className="vg-sec-card">
-              <div>
-                <div className="vg-eyebrow" style={{ marginBottom: 14 }}>
-                  <span>Protección real en cada ruta</span>
-                </div>
-                <h3>Seguridad real y $5 de Cashback</h3>
-                <p style={{ marginTop: 10, fontSize: 14.5, color: '#9EBCB4', lineHeight: 1.6 }}>
-                  Construida para darte tranquilidad desde que reservas hasta que llegas a tu destino.
-                </p>
-              </div>
+        {/* 6. SPLIT DE CONVERSIÓN A ANCHO COMPLETO */}
+        <section id="choferes" className="split-band">
+          <div className="split-half split-left reveal">
+            <div>
+              <div className="split-big num">$5</div>
+              <h3>De regalo en tu billetera al completar tu primer viaje</h3>
+            </div>
 
-              <ul className="vg-sec-list">
-                <li>
-                  <CheckIcon />
-                  <span>Verificación biométrica de rostro y cédula única por persona.</span>
-                </li>
-                <li>
-                  <CheckIcon />
-                  <span>Reembolso del 100 % si cancelas con 24 horas de anticipación.</span>
-                </li>
-                <li>
-                  <CheckIcon />
-                  <span>Billetera en bolívares y dólares a tasa oficial BCV + $5 Cashback en tu 1er viaje.</span>
-                </li>
-                <li>
-                  <CheckIcon />
-                  <span>Botón SOS, mapa GPS en vivo y teléfono liberado solo tras confirmar el pago.</span>
-                </li>
-              </ul>
+            <ul className="split-list">
+              <li>Verificación biométrica de rostro y cédula única por cuenta</li>
+              <li>Reembolso del 100 % si cancelas 24 horas antes de la salida</li>
+              <li>Teléfono protegido que solo se libera tras confirmar el pago</li>
+              <li>Botón SOS, boleto QR sin señal y seguimiento GPS en vivo</li>
+            </ul>
 
-              <div>
-                <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="vg-btn vg-btn-outline">
-                  Probar ViaGO ahora →
-                </a>
-              </div>
-            </article>
+            <div>
+              <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="btn btn-aqua">
+                Crear mi cuenta gratis
+              </a>
+            </div>
+          </div>
 
-            <article className="vg-driver-card">
-              <div>
-                <div
-                  style={{
-                    display: 'inline-block',
-                    padding: '6px 13px',
-                    borderRadius: 999,
-                    background: 'rgba(6, 33, 27, 0.16)',
-                    fontSize: 12,
-                    fontWeight: 800,
-                    letterSpacing: '0.07em',
-                    textTransform: 'uppercase',
-                    marginBottom: 14,
-                  }}
-                >
-                  Programa Fundador
-                </div>
-                <h3>Choferes Fundadores · 0 % comisión</h3>
-                <p style={{ marginTop: 10 }}>
-                  Tus primeros 3 viajes van 100 % libres de comisión. Publica salidas, acepta encomiendas y cobra
-                  directo en tu Wallet en la misma app.
-                </p>
-              </div>
+          <div className="split-half split-right reveal">
+            <div>
+              <div className="split-big num">0 %</div>
+              <h3>De comisión en tus primeros 3 viajes como chofer fundador</h3>
+            </div>
 
-              <ul className="vg-driver-list">
-                <li>
-                  <CheckIcon dark />
-                  <span>Cambio en un toque entre Modo Chofer y Modo Cliente.</span>
-                </li>
-                <li>
-                  <CheckIcon dark />
-                  <span>Activa «Acepta mascotas» y «Lleva WiFi» para aparecer primero.</span>
-                </li>
-                <li>
-                  <CheckIcon dark />
-                  <span>Notificaciones inteligentes de pasajeros y paquetes buscando tu ruta.</span>
-                </li>
-                <li>
-                  <CheckIcon dark />
-                  <span>Registro ágil con licencia de 3ra y mapa visual de tus puestos.</span>
-                </li>
-              </ul>
+            <ul className="split-list">
+              <li>Recibes el 100 % de tus puestos, equipaje extra y encomiendas</li>
+              <li>Cambia entre Modo Chofer y Modo Cliente con un solo toque</li>
+              <li>Activa «Acepta mascotas» y «Lleva WiFi» para aparecer primero</li>
+              <li>Registro ágil con licencia de 3ra y mapa visual de tus asientos</li>
+            </ul>
 
-              <div>
-                <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="vg-btn vg-btn-white">
-                  Registrarme como Chofer →
-                </a>
-              </div>
-            </article>
+            <div>
+              <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="btn btn-night">
+                Registrarme como chofer
+              </a>
+            </div>
           </div>
         </section>
 
-        {/* 8A. CONOCE A VIGO (100 % FIEL AL BROCHURE OFICIAL) */}
-        <section id="vigo" className="vg-section">
-          <div className="vg-container">
-            <div className="vg-vigo-band">
-              <div className="vg-vigo-portrait">
+        {/* 7. CONOCE A VIGO (100 % FIEL AL BROCHURE) + PREGUNTAS FRECUENTES */}
+        <section id="vigo" className="band-day">
+          <div className="wrap">
+            <div className="vigo-spread reveal">
+              <div className="vigo-frame">
                 <img
                   src="/img/vigo-frontal.png"
                   alt="Vigo, el copiloto oficial de ViaGO en Venezuela"
@@ -786,87 +685,76 @@ export function App() {
               </div>
 
               <div>
-                <div className="vg-eyebrow" style={{ marginBottom: 12 }}>
-                  <span>Copiloto oficial de ViaGO</span>
-                </div>
-                <h2 className="vg-sec-title" style={{ textAlign: 'left', fontSize: 'clamp(26px, 3.2vw, 38px)' }}>
-                  Conoce a <span>Vigo</span>
-                </h2>
-                <p className="vg-sec-sub" style={{ textAlign: 'left', marginTop: 10 }}>
-                  Cercano, protector y siempre listo para acompañarte en carretera. «Viajar entre ciudades, mandar a tu
-                  familia o enviar un paquete nunca debería dar miedo. Para eso estoy contigo en cada ruta.»
+                <h2 className="h2-editorial">Conoce a Vigo, tu copiloto en carretera.</h2>
+                <p className="lead-day" style={{ marginTop: 14, maxWidth: 640 }}>
+                  Viajar entre estados o confiar una encomienda gira alrededor de una sola palabra: confianza. Vigo te
+                  acompaña en cada paso de la app con un trato cercano, claro y sin vueltas.
                 </p>
 
-                <div className="vg-quotes-row">
-                  <div className="vg-quote">“Tranquilo, escoges tu puesto y ves quién va a tu lado.”</div>
-                  <div className="vg-quote">“Aquí tu mascota no se queda en casa: ¡también dice GO!”</div>
-                  <div className="vg-quote">“Apenas llegas a tu destino, tu bono ya está en la wallet.”</div>
+                <div className="vigo-quotes">
+                  <blockquote>“Tranquilo, escoges tu puesto y ves quién va a tu lado.”</blockquote>
+                  <blockquote>“Aquí tu mascota no se queda en casa: ¡también dice GO!”</blockquote>
+                  <blockquote>“Apenas llegas a tu destino, tu bono ya está en la wallet.”</blockquote>
                 </div>
+              </div>
+            </div>
+
+            <div id="preguntas" className="faq-wrap reveal">
+              <div>
+                <h2 className="h2-editorial" style={{ fontSize: 'clamp(28px, 3.4vw, 42px)' }}>
+                  Dudas claras, respuestas directas.
+                </h2>
+                <p className="lead-day" style={{ marginTop: 12 }}>
+                  ¿Tienes una pregunta puntual sobre rutas o registro de choferes? Escríbenos directo por WhatsApp.
+                </p>
+                <div style={{ marginTop: 22 }}>
+                  <a href={URL_WHATSAPP} target="_blank" rel="noreferrer" className="btn btn-night btn-sm">
+                    Escribir por WhatsApp
+                  </a>
+                </div>
+              </div>
+
+              <div className="faq-list">
+                {FAQS.map((f, idx) => {
+                  const open = faqIdx === idx
+                  return (
+                    <div key={f.q} className="faq-row">
+                      <button
+                        type="button"
+                        className="faq-btn"
+                        aria-expanded={open}
+                        onClick={() => setFaqIdx(open ? -1 : idx)}
+                      >
+                        <span>{f.q}</span>
+                        <span className="faq-sign">{open ? '−' : '+'}</span>
+                      </button>
+                      {open && <div className="faq-ans">{f.a}</div>}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           </div>
         </section>
 
-        {/* 8B. PREGUNTAS FRECUENTES */}
-        <section id="preguntas" className="vg-section">
-          <div className="vg-container">
-            <div className="vg-sec-head">
-              <h2 className="vg-sec-title">
-                Preguntas <span>frecuentes</span>
-              </h2>
-            </div>
-
-            <div className="vg-faq-list">
-              {FAQS.map((item, idx) => {
-                const abierta = faqAbierta === idx
-                return (
-                  <div key={item.q} className="vg-faq-item">
-                    <button
-                      type="button"
-                      className="vg-faq-q"
-                      aria-expanded={abierta}
-                      onClick={() => setFaqAbierta(abierta ? -1 : idx)}
-                    >
-                      <span>{item.q}</span>
-                      <span style={{ color: '#4CE0B3', fontSize: 22, lineHeight: 1 }}>
-                        {abierta ? '−' : '+'}
-                      </span>
-                    </button>
-                    {abierta && <div className="vg-faq-a">{item.a}</div>}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 8C. BANNER FINAL DE DESCARGA CON VIGO OFICIAL + QR REAL */}
-        <section id="descargar" className="vg-section" style={{ paddingBottom: 24 }}>
-          <div className="vg-container">
-            <div className="vg-final-cta">
+        {/* 8. CIERRE DE DESCARGA CON QR REAL + FOOTER */}
+        <section id="descargar" className="closing">
+          <div className="wrap">
+            <div className="closing-grid reveal">
               <div>
-                <h2>Empieza a moverte con ViaGO</h2>
-                <p className="vg-final-slogan">Rapidez y confianza para ti y tus envíos</p>
-                <p style={{ marginTop: 10, fontSize: 14.5, color: '#BCE5DA', maxWidth: 520 }}>
-                  Descarga la app oficial para iPhone y Android o entra directo desde el navegador. Escanea el código QR
-                  con la cámara de tu teléfono.
-                </p>
+                <h2>Viaja tranquilo por toda Venezuela.</h2>
+                <p className="closing-slogan">Rapidez y confianza para ti y tus envíos</p>
 
-                <div className="vg-qr-row">
-                  {qrDataUrl && (
-                    <div className="vg-qr-card">
-                      <img src={qrDataUrl} alt="Código QR para abrir ViaGO" />
+                <div className="qr-block">
+                  {qrUrl && (
+                    <div className="qr-box">
+                      <img src={qrUrl} alt="Código QR para abrir la app de ViaGO" />
                     </div>
                   )}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <StoreBadges compact />
-                    <a
-                      href={URL_APP_WEB}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{ fontSize: 13.5, fontWeight: 700, color: '#4CE0B3' }}
-                    >
-                      O abre ViaGO Web ahora mismo →
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <StoreLinks compact />
+                    <a href={URL_APP_WEB} target="_blank" rel="noreferrer" className="link-quiet" style={{ width: 'fit-content' }}>
+                      Entrar directo desde el navegador
                     </a>
                   </div>
                 </div>
@@ -874,40 +762,37 @@ export function App() {
 
               <img
                 src="/img/vigo-viaje.png"
-                alt="Vigo oficial despidiéndose listo para viajar"
-                className="vg-final-vigo"
+                alt="Vigo listo para viajar con su maleta oficial ViaGO"
+                className="closing-vigo"
               />
             </div>
+
+            <footer className="footer-row">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <img src="/img/logo-w.png" alt="ViaGO" style={{ height: 22, width: 'auto' }} />
+                <span>Rapidez y confianza para ti y tus envíos</span>
+              </div>
+
+              <div className="footer-links">
+                <a href={`${URL_APP_WEB}/terminos`} target="_blank" rel="noreferrer">
+                  Términos
+                </a>
+                <a href={`${URL_APP_WEB}/privacidad`} target="_blank" rel="noreferrer">
+                  Privacidad
+                </a>
+                <a href={`${URL_APP_WEB}/ayuda`} target="_blank" rel="noreferrer">
+                  Ayuda
+                </a>
+                <a href={URL_WHATSAPP} target="_blank" rel="noreferrer">
+                  WhatsApp
+                </a>
+              </div>
+
+              <div>© 2026 ViaGO, Web Bonding, C.A.</div>
+            </footer>
           </div>
         </section>
       </main>
-
-      {/* FOOTER */}
-      <footer className="vg-footer">
-        <div className="vg-container vg-footer-row">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <img src="/img/logo-w.png" alt="ViaGO" style={{ height: 24, width: 'auto' }} />
-            <span>· Rapidez y confianza para ti y tus envíos</span>
-          </div>
-
-          <div className="vg-footer-links">
-            <a href={`${URL_APP_WEB}/terminos`} target="_blank" rel="noreferrer">
-              Términos y condiciones
-            </a>
-            <a href={`${URL_APP_WEB}/privacidad`} target="_blank" rel="noreferrer">
-              Privacidad
-            </a>
-            <a href={`${URL_APP_WEB}/ayuda`} target="_blank" rel="noreferrer">
-              Centro de ayuda
-            </a>
-            <a href={URL_WHATSAPP} target="_blank" rel="noreferrer">
-              WhatsApp
-            </a>
-          </div>
-
-          <div>© 2026 ViaGO · Web Bonding, C.A. · Venezuela</div>
-        </div>
-      </footer>
-    </div>
+    </>
   )
 }
