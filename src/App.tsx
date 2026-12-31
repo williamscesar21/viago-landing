@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 
 const URL_LEGAL_BASE = 'https://viago-app.onrender.com'
-const URL_QR_TIENDAS = 'https://viago-landing.onrender.com/ir-app'
+const URL_QR_TIENDAS = 'https://appviago.com/ir-app'
 const URL_APP_STORE = 'https://apps.apple.com/app/id6850213251'
 const URL_PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.viagove.app'
 const URL_WHATSAPP =
